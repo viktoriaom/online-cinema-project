@@ -91,6 +91,12 @@ class UserModel(Base):
         cascade="all, delete-orphan"
     )
 
+    movie_likes: Mapped[list["MovieLikeModel"]] = relationship(back_populates="user")
+    comments: Mapped[list["MovieCommentModel"]] = relationship(back_populates="user")
+    comment_likes: Mapped[list["CommentLikeModel"]] = relationship(back_populates="user")
+    favorites: Mapped[list["MovieFavoriteModel"]] = relationship(back_populates="user")
+    ratings: Mapped[list["MovieRatingModel"]] = relationship(back_populates="user")
+
     def __repr__(self):
         return f"<UserModel(id={self.id}, email={self.email}, is_active={self.is_active})>"
 
