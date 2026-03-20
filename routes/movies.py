@@ -295,10 +295,43 @@ async def get_favourites_movie_list(
     return response
 
 
-@router.get("/genres/", response_model=List[GenreOneResponseSchema])
+@router.get(
+    "/genres/",
+    response_model=List[GenreOneResponseSchema],
+    summary="Get a list of genres",
+    description=(
+            "<h3>This endpoint retrieves a list of genres from the database "
+            "with the count of movies in each genre.</h3>"
+    ),
+    responses={
+        404: {
+            "description": "No genres found.",
+            "content": {
+                "application/json": {
+                    "example": {"detail": "No genres found."}
+                }
+            },
+        }
+    }
+)
 async def get_genres(
         db: AsyncSession = Depends(get_db)
 ):
+    """
+    Fetch a list of genres from the database (asynchronously).
+
+    This function retrieves a list of genres.
+    It calculates the total count of movies in each genre.
+
+    :param db: The async SQLAlchemy database session (provided via dependency injection).
+    :type db: AsyncSession
+
+    :return: A response containing the list of genres and count of movies.
+    :rtype: List[GenreOneResponseSchema]
+
+    :raises HTTPException: Raises a 404 error if no genres are found.
+    """
+
     stmt = (
         select(
             GenreModel.id,
@@ -314,6 +347,9 @@ async def get_genres(
     result = await db.execute(stmt)
     rows = result.all()
 
+    if not rows:
+        raise HTTPException(status_code=404, detail="No genres found.")
+
     genres = [
         GenreOneResponseSchema(
             name=row.name,
@@ -325,11 +361,43 @@ async def get_genres(
     return genres
 
 
-@router.get("/genres/{genre_id}/", response_model=List[MovieListItemSchema])
+@router.get(
+    "/genres/{genre_id}/",
+    response_model=List[MovieListItemSchema],
+    summary="Get a list of movies of a specified genre",
+    description=(
+            "<h3>This endpoint retrieves a list of movies "
+            "of a specified genre from the database.</h3>"
+    ),
+    responses={
+        404: {
+            "description": "No movies found.",
+            "content": {
+                "application/json": {
+                    "example": {"detail": "No movies found."}
+                }
+            },
+        }
+    }
+)
 async def get_movies_by_genre(
         genre_id: int,
         db: AsyncSession = Depends(get_db),
 ):
+    """
+        Fetch a list of movies in a specified genre from the database (asynchronously).
+
+        :param genre_id: The unique identifier of the genre to retrieve.
+        :type genre_id: int
+        :param db: The async SQLAlchemy database session (provided via dependency injection).
+        :type db: AsyncSession
+
+        :return: A response containing the list of movies in a specified genre.
+        :rtype: List[MovieListItemSchema]
+
+        :raises HTTPException: Raises a 404 error if no genre or no movies are found.
+    """
+
     stmt = select(GenreModel).where(GenreModel.id == genre_id)
     result = await db.execute(stmt)
     genre = result.scalars().first()
@@ -357,13 +425,66 @@ async def get_movies_by_genre(
     return [MovieListItemSchema.model_validate(movie) for movie in movies]
 
 
-@router.post("/comments/{comment_id}/like/")
+@router.post(
+    "/comments/{comment_id}/like/",
+    summary="Like comment",
+    description=(
+            "<h3>This endpoint enables logged in user to like a comment.</h3>"
+    ),
+    responses={
+        401: {
+            "description": "Unauthorized - User not found or not active.",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "detail": "User not found or not active."
+                    }
+                }
+            }
+        },
+        400: {
+            "description": "Comment was already liked.",
+            "content": {
+                "application/json": {
+                    "example": {"detail": "Comment was already liked."}
+                }
+            }
+        },
+        404: {
+            "description": "No comment found.",
+            "content": {
+                "application/json": {
+                    "example": {"detail": "No comment found."}
+                }
+            }
+        }
+    }
+)
 async def like_comment(
         comment_id: int,
         user: UserModel = Depends(get_current_user),
         db: AsyncSession = Depends(get_db),
         email_sender: EmailSenderInterface = Depends(get_accounts_email_notificator)
 ):
+    """
+        Like a comment.
+
+        :param comment_id: The unique identifier of the comment to retrieve.
+        :type comment_id: int
+        :param user: auth dependency to validate that user is authenticated and active
+        :type user: UserModel
+        :param db: The async SQLAlchemy database session (provided via dependency injection).
+        :type db: AsyncSession
+        :param email_sender: EmailSenderInterface = Depends(get_accounts_email_notificator)
+
+        :return: A message that the comment was liked.
+        :rtype: message
+
+        :raises 401 HTTPException: Raises a 404 error if User not found or not active.
+        :raises 404 HTTPException: Raises a 404 error if no comment was found.
+        :raises 400 HTTPException: Raises a 400 error if comment was already liked.
+        :raises 400 HTTPException: Raises a 400 error if input data was invalid.
+    """
     stmt = (select(MovieCommentModel)
             .options(
         joinedload(MovieCommentModel.movie),
@@ -526,7 +647,7 @@ async def create_movie(
     :param movie_data: The data required to create a new movie.
     :type movie_data: MovieCreateSchema
     :param db: The SQLAlchemy async database session (provided via dependency injection).
-    :current_user: UserModel = Depends(require_moderator)
+    :param current_user: UserModel = Depends(require_moderator)
     :type db: AsyncSession
 
     :return: The created movie with all details.
@@ -840,12 +961,63 @@ async def update_movie(
     return {"detail": "Movie updated successfully."}
 
 
-@router.post("/{movie_id}/like/")
+@router.post(
+    "/{movie_id}/like/",
+    summary="Like movie",
+    description=(
+            "<h3>This endpoint enables logged in user to like a movie.</h3>"
+    ),
+    responses={
+        401: {
+            "description": "Unauthorized - User not found or not active.",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "detail": "User not found or not active."
+                    }
+                }
+            }
+        },
+        400: {
+            "description": "Movie was already liked.",
+            "content": {
+                "application/json": {
+                    "example": {"detail": "Movie was already liked."}
+                }
+            }
+        },
+        404: {
+            "description": "No movie found.",
+            "content": {
+                "application/json": {
+                    "example": {"detail": "No movie found."}
+                }
+            }
+        }
+    }
+)
 async def like_movie(
         movie_id: int,
         user: UserModel = Depends(get_current_user),
         db: AsyncSession = Depends(get_db),
 ):
+    """
+        Like a movie.
+
+        :param movie_id: The unique identifier of the movie to retrieve.
+        :type movie_id: int
+        :param user: auth dependency to validate that user is authenticated and active
+        :type user: UserModel
+        :param db: The async SQLAlchemy database session (provided via dependency injection).
+        :type db: AsyncSession
+
+        :return: A message that the movie was liked.
+        :rtype: message
+
+        :raises 401 HTTPException: Raises a 404 error if User not found or not active.
+        :raises 404 HTTPException: Raises a 404 error if no movie was found.
+        :raises 400 HTTPException: Raises a 400 error if movie was already liked.
+    """
     movie = await validate_movie(movie_id, db)
 
     stmt = select(MovieLikeModel).where(
@@ -877,12 +1049,63 @@ async def like_movie(
     return {"detail": f"Movie {movie.name} liked successfully."}
 
 
-@router.delete("/{movie_id}/like/")
+@router.delete(
+    "/{movie_id}/like/",
+    summary="Dislike movie",
+    description=(
+            "<h3>This endpoint enables logged in user to dislike a movie.</h3>"
+    ),
+    responses={
+        401: {
+            "description": "Unauthorized - User not found or not active.",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "detail": "User not found or not active."
+                    }
+                }
+            }
+        },
+        400: {
+            "description": "Movie was already disliked.",
+            "content": {
+                "application/json": {
+                    "example": {"detail": "Movie was already liked."}
+                }
+            }
+        },
+        404: {
+            "description": "No movie found.",
+            "content": {
+                "application/json": {
+                    "example": {"detail": "No movie found."}
+                }
+            }
+        }
+    }
+)
 async def dislike_movie(
         movie_id: int,
         user: UserModel = Depends(get_current_user),
         db: AsyncSession = Depends(get_db),
 ):
+    """
+        Disike a movie.
+
+        :param movie_id: The unique identifier of the movie to retrieve.
+        :type movie_id: int
+        :param user: auth dependency to validate that user is authenticated and active
+        :type user: UserModel
+        :param db: The async SQLAlchemy database session (provided via dependency injection).
+        :type db: AsyncSession
+
+        :return: A message that the movie was disliked.
+        :rtype: message
+
+        :raises 401 HTTPException: Raises a 404 error if User not found or not active.
+        :raises 404 HTTPException: Raises a 404 error if no movie was found.
+        :raises 400 HTTPException: Raises a 400 error if movie was already disliked.
+    """
     movie = await validate_movie(movie_id, db)
 
     try:
@@ -911,7 +1134,41 @@ async def dislike_movie(
     return {"detail": f"Movie {movie.name} disliked successfully."}
 
 
-@router.post("/{movie_id}/comment/")
+@router.post(
+    "/{movie_id}/comment/",
+    summary="Comment movie",
+    description=(
+            "<h3>This endpoint enables logged in user to comment a movie.</h3>"
+    ),
+    responses={
+        401: {
+            "description": "Unauthorized - User not found or not active.",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "detail": "User not found or not active."
+                    }
+                }
+            }
+        },
+        400: {
+            "description": "Movie was already commented.",
+            "content": {
+                "application/json": {
+                    "example": {"detail": "Movie was already commented."}
+                }
+            }
+        },
+        404: {
+            "description": "No movie found.",
+            "content": {
+                "application/json": {
+                    "example": {"detail": "No movie found."}
+                }
+            }
+        }
+    }
+)
 async def comment_movie(
         movie_id: int,
         comment: CommentRequestSchema,
@@ -919,6 +1176,26 @@ async def comment_movie(
         db: AsyncSession = Depends(get_db),
         email_sender: EmailSenderInterface = Depends(get_accounts_email_notificator)
 ):
+    """
+        Comment a movie.
+
+        :param movie_id: The unique identifier of the movie to retrieve.
+        :type movie_id: int
+        :param comment: comment data
+        :type comment: CommentRequestSchema
+        :param user: auth dependency to validate that user is authenticated and active
+        :type user: UserModel
+        :param db: The async SQLAlchemy database session (provided via dependency injection).
+        :type db: AsyncSession
+        :email_sender: EmailSenderInterface = Depends(get_accounts_email_notificator)
+
+        :return: A message that the movie was commented.
+        :rtype: message
+
+        :raises 401 HTTPException: Raises a 404 error if User not found or not active.
+        :raises 404 HTTPException: Raises a 404 error if no movie was found.
+        :raises 400 HTTPException: Raises a 400 error if provided data is invalid.
+    """
     movie = await validate_movie(movie_id, db)
 
     existing_parent = None
