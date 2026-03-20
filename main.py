@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from sqlalchemy import select
-
+from config.dependencies import get_settings
 from routes import (
     accounts_router,
     profiles_router,
@@ -32,7 +32,21 @@ async def lifespan(app: FastAPI):
         await session.commit()
 
     yield
-app = FastAPI(lifespan=lifespan)
+
+
+settings = get_settings()
+app = FastAPI(
+    lifespan=lifespan,
+    title="Online Cinema API",
+    description="REST API for online cinema platform",
+    version="1.0.0",
+    contact={
+        "name": "Viktoria Om",
+        "email": "viktoria.om@gmail.com",
+    },
+    docs_url="/docs" if settings.ENVIRONMENT == "development" else None,
+    redoc_url="/redoc" if settings.ENVIRONMENT == "development" else None,
+)
 
 app.include_router(accounts_router, prefix="/accounts", tags=["accounts"])
 app.include_router(profiles_router, prefix="/profiles", tags=["profiles"])
