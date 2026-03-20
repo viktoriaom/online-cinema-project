@@ -46,3 +46,41 @@ class EmailSenderInterface(ABC):
             login_link (str): The login link to include in the email.
         """
         pass
+
+    @abstractmethod
+    async def send_comment_like_notification_email(
+            self,
+            email: str,
+            comment_content: str,
+            movie_name: str,
+            login_link: str) -> None:
+        """
+        Asynchronously send an email notifying about comment like.
+
+        Args:
+            email (str): The recipient's email address.
+            comment_content (str): The recipient's comment, that was liked.
+            movie_name (str): The movie's name, that was commented.
+            login_link (str): The login link to include in the email.
+        """
+        pass
+
+    @abstractmethod
+    async def send_comment_reply_notification_email(
+            self,
+            email: str,
+            comment_content: str,
+            reply_content: str,
+            movie_name: str,
+            login_link: str) -> None:
+        """
+        Asynchronously send an email notifying about comment reply.
+
+        Args:
+            email (str): The recipient's email address.
+            comment_content (str): The recipient's comment, that received a reply.
+            reply_content (str): Teh content of the reply.
+            movie_name (str): The movie's name, that was commented.
+            login_link (str): The login link to include in the email.
+        """
+        pass

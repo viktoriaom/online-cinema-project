@@ -23,6 +23,8 @@ class EmailSender(EmailSenderInterface):
         activation_complete_email_template_name: str,
         password_email_template_name: str,
         password_complete_email_template_name: str,
+        comment_like_notification_email_template_name: str,
+        comment_reply_notification_email_template_name: str
     ):
         self._hostname = hostname
         self._port = port
@@ -33,6 +35,8 @@ class EmailSender(EmailSenderInterface):
         self._activation_complete_email_template_name = activation_complete_email_template_name
         self._password_email_template_name = password_email_template_name
         self._password_complete_email_template_name = password_complete_email_template_name
+        self._comment_like_notification_email_template_name = comment_like_notification_email_template_name
+        self._comment_reply_notification_email_template_name = comment_reply_notification_email_template_name
 
         self._env = Environment(loader=FileSystemLoader(template_dir))
 
@@ -116,4 +120,59 @@ class EmailSender(EmailSenderInterface):
         template = self._env.get_template(self._password_complete_email_template_name)
         html_content = template.render(email=email, login_link=login_link)
         subject = "Your Password Has Been Successfully Reset"
+        await self._send_email(email, subject, html_content)
+
+    async def send_comment_like_notification_email(
+            self,
+            email: str,
+            comment_content: str,
+            movie_name: str,
+            login_link: str
+    ) -> None:
+        """
+        Send a notification email about comment like asynchronously.
+
+        Args:
+            email (str): The recipient's email address.
+            comment_content (str): The recipient's comment, that was liked.
+            movie_name (str): The movie's name, that was commented.
+            login_link (str): The login link to be included in the email.
+        """
+        template = self._env.get_template(self._comment_like_notification_email_template_name)
+        html_content = template.render(
+            email=email,
+            comment_content=comment_content,
+            movie_name=movie_name,
+            login_link=login_link
+        )
+        subject = "Your comment received a like"
+        await self._send_email(email, subject, html_content)
+
+    async def send_comment_reply_notification_email(
+            self,
+            email: str,
+            comment_content: str,
+            reply_content: str,
+            movie_name: str,
+            login_link: str
+    ) -> None:
+        """
+        Send a notification email about comment reply asynchronously.
+
+        Args:
+            email (str): The recipient's email address.
+            comment_content (str): The recipient's comment, that received a reply.
+            reply_content (str): Teh content of the reply.
+            movie_name (str): The movie's name, that was commented.
+            login_link (str): The login link to be included in the email.
+        """
+        template = self._env.get_template(self._comment_reply_notification_email_template_name)
+        html_content = template.render(
+            email=email,
+            comment_content=comment_content,
+            reply_content=reply_content,
+            movie_name=movie_name,
+            login_link=login_link
+        )
+        subject = "Your comment received a like"
         await self._send_email(email, subject, html_content)

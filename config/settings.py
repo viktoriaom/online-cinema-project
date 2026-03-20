@@ -15,6 +15,8 @@ class BaseAppSettings(BaseSettings):
     ACTIVATION_COMPLETE_EMAIL_TEMPLATE_NAME: str = "activation_complete.html"
     PASSWORD_RESET_TEMPLATE_NAME: str = "password_reset_request.html"
     PASSWORD_RESET_COMPLETE_TEMPLATE_NAME: str = "password_reset_complete.html"
+    COMMENT_LIKE_NOTIFICATION_EMAIL_TEMPLATE_NAME: str = "comment_like_notification_email.html"
+    COMMENT_REPLY_NOTIFICATION_EMAIL_TEMPLATE_NAME: str = "comment_reply_notification_email.html"
 
     LOGIN_TIME_DAYS: int = 7
 
