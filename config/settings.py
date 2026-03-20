@@ -6,6 +6,7 @@ from pydantic_settings import BaseSettings
 
 
 class BaseAppSettings(BaseSettings):
+    ENVIRONMENT: str = "development"
     BASE_DIR: Path = Path(__file__).parent.parent
     PATH_TO_DB: str = str(BASE_DIR / "online_cinema.db")
 #    PATH_TO_MOVIES_CSV: str = str(BASE_DIR / "database" / "seed_data" / "imdb_movies.csv")
@@ -57,6 +58,7 @@ class Settings(BaseAppSettings):
 
 
 class TestingSettings(BaseAppSettings):
+    ENVIRONMENT: str = "testing"
     SECRET_KEY_ACCESS: str = "SECRET_KEY_ACCESS"
     SECRET_KEY_REFRESH: str = "SECRET_KEY_REFRESH"
     JWT_SIGNING_ALGORITHM: str = "HS256"

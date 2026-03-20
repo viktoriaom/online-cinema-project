@@ -21,9 +21,11 @@ def get_settings() -> BaseAppSettings:
     Returns:
         BaseAppSettings: The settings instance appropriate for the current environment.
     """
-    environment = os.getenv("ENVIRONMENT", "developing")
+    environment = os.getenv("ENVIRONMENT", "development")
     if environment == "testing":
         return TestingSettings()
+    elif environment == "production":
+        return Settings()
     return Settings()
 
 
