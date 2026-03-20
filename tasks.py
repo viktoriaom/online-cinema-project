@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from celery import shared_task
 from sqlalchemy import delete
 
-from session_sqlite import AsyncSQLiteSessionLocal  # your file
+from session_sqlite import AsyncSQLiteSessionLocal
 from models.accounts import ActivationTokenModel
 
 
