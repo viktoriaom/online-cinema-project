@@ -3,7 +3,8 @@ from sqlalchemy import select
 
 from routes import (
     accounts_router,
-    profiles_router
+    profiles_router,
+    movies_router
 )
 
 from contextlib import asynccontextmanager
@@ -35,6 +36,7 @@ app = FastAPI(lifespan=lifespan)
 
 app.include_router(accounts_router, prefix="/accounts", tags=["accounts"])
 app.include_router(profiles_router, prefix="/profiles", tags=["profiles"])
+app.include_router(movies_router, prefix="/movies", tags=["movies"])
 
 
 @app.get("/")
