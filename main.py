@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from sqlalchemy import select
 from config.dependencies import get_settings
+from database.seeder import seed
 from routes import (
     accounts_router,
     profiles_router,
@@ -13,6 +14,9 @@ from session_sqlite import sqlite_engine, AsyncSQLiteSessionLocal
 from models.base import Base
 
 import models.accounts
+
+
+settings = get_settings()
 
 
 @asynccontextmanager
@@ -31,10 +35,11 @@ async def lifespan(app: FastAPI):
                 session.add(models.accounts.UserGroupModel(name=group_enum))
         await session.commit()
 
+    await seed()
+
     yield
 
 
-settings = get_settings()
 app = FastAPI(
     lifespan=lifespan,
     title="Online Cinema API",
