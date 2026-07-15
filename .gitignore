@@ -1,3 +1,13 @@
 .idea/
 __pycache__/
 venv/
+.coverage
+.env
+db.sqlite3
+db.sqlite3-journal
+*.db
+.flake8
+alembic/versions/
+celerybeat-schedule
+requirements.txt
+.env.prod
